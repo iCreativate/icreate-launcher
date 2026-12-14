@@ -20,7 +20,7 @@ pub mod time;
 pub mod version;
 
 pub use account::{AccountSnapshot, BillingInterval, Plan, SubscriptionStatus};
-pub use catalog::{Category, CraftApp, Maturity, suite};
+pub use catalog::{Category, CraftApp, Maturity, app_icon_png, suite};
 pub use platform::{Arch, Os, PackageKind, Platform};
 pub use release::{Asset, Release};
 pub use status::{AppStatus, InstallSource, Installed, Latest};

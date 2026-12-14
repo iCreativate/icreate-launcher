@@ -170,11 +170,20 @@ pub mod macos {
     use super::{CraftApp, InstallSource, Installed, version};
 
     /// Where a `.app` might be: the system and the user's Applications folders.
+    /// Prefers the iCreate title (`iCreate Photo.app`), then Craft / former names.
     pub fn candidates(app: &CraftApp) -> Vec<PathBuf> {
-        let bundle = format!("{}.app", app.name);
-        let mut out = vec![Path::new("/Applications").join(&bundle)];
+        let mut out = Vec::new();
+        let mut push = |dir: &Path| {
+            for name in app.macos_app_basenames() {
+                let path = dir.join(format!("{name}.app"));
+                if !out.iter().any(|p| p == &path) {
+                    out.push(path);
+                }
+            }
+        };
+        push(Path::new("/Applications"));
         if let Some(home) = dirs::home_dir() {
-            out.push(home.join("Applications").join(&bundle));
+            push(&home.join("Applications"));
         }
         out
     }

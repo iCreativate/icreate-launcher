@@ -146,7 +146,7 @@ impl LauncherUi {
             .fixed_pos(panel.min)
             .constrain(false)
             .role(egui::Role::Dialog)
-            .accessible_name(format!("{}: {}", tl!("App details"), entry.app.name))
+            .accessible_name(format!("{}: {}", tl!("App details"), entry.app.title()))
             .show(ctx, |ui| {
                 ui.set_opacity(k.clamp(0.0, 1.0));
                 let painter = ui.painter();
@@ -375,9 +375,6 @@ impl LauncherUi {
                             .wrap(),
                     );
                 }
-                if app.display_name.contains("powered by") {
-                    ui.add(egui::Label::new(RichText::new(fmt(tl!("Powered by {name}"), &[("name", app.name)])).size(13.0).color(t.muted)).wrap());
-                }
                 ui.add(
                     egui::Label::new(
                         RichText::new(fmt(tl!("Development status: {status}"), &[("status", app.maturity.label())]))
@@ -461,7 +458,7 @@ impl LauncherUi {
             .order(Order::Tooltip)
             .fixed_pos(full.min)
             .role(egui::Role::Dialog)
-            .accessible_name(format!("{}: {}", tl!("Enlarge picture"), CraftApp::by_id(details.id).map_or("", |app| app.name)))
+            .accessible_name(format!("{}: {}", tl!("Enlarge picture"), CraftApp::by_id(details.id).map_or("", |app| app.title())))
             .show(ctx, |ui| {
                 let (rect, backdrop) = ui.allocate_exact_size(full.size(), Sense::click());
                 ui.painter().rect_filled(rect, CornerRadius::ZERO, theme::backdrop());
@@ -613,7 +610,7 @@ fn step_button(ui: &mut Ui, left: bool, tip: &str, t: &Tokens) -> bool {
 /// The app's links as a row of buttons each as wide as its label; the ↗ says each opens the
 /// browser, like the links on the cards.
 fn link_buttons(ui: &mut Ui, app: &CraftApp) {
-    let links = [(tl!("Website"), app.website()), (tl!("GitHub"), app.repo_url()), (tl!("Releases"), app.releases_url())];
+    let links = [(tl!("Website"), app.details_website()), (tl!("GitHub"), app.details_github()), (tl!("Releases"), app.details_releases())];
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 8.0;
         for (label, url) in links {

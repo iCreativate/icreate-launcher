@@ -3,7 +3,7 @@
     {
       "id": "photocraft",
       "name": "PhotoCraft",
-      "display_name": "iCreate Photo (powered by PhotoCraft)",
+      "display_name": "iCreate Photo",
       "replaces": "Adobe Photoshop",
       "description": "Image editing",
       "icon": "photocraft.png",
@@ -29,12 +29,15 @@
         137,
         182,
         240
+      ],
+      "former_names": [
+        "PhotoCraft"
       ]
     },
     {
       "id": "vectorcraft",
       "name": "VectorCraft",
-      "display_name": "iCreate Vector (powered by VectorCraft)",
+      "display_name": "iCreate Vector",
       "replaces": "Adobe Illustrator",
       "description": "Vector illustration",
       "icon": "vectorcraft.png",
@@ -55,12 +58,17 @@
         255,
         149,
         134
-      ]
+      ],
+      "former_names": [
+        "VectorCraft"
+      ],
+      "publisher": "iCreativate",
+      "site": "https://github.com/iCreativate/icreate-vector"
     },
     {
       "id": "filmcraft",
       "name": "FilmCraft",
-      "display_name": "iCreate Video (powered by FilmCraft)",
+      "display_name": "iCreate Video",
       "replaces": "Adobe Premiere Pro",
       "description": "Video editing, color and sound",
       "icon": "filmcraft.png",
@@ -81,12 +89,17 @@
         169,
         159,
         245
-      ]
+      ],
+      "former_names": [
+        "FilmCraft"
+      ],
+      "publisher": "iCreativate",
+      "site": "https://github.com/iCreativate/icreate-video"
     },
     {
       "id": "lightcraft",
       "name": "LightCraft",
-      "display_name": "iCreate Light (powered by LightCraft)",
+      "display_name": "iCreate Light",
       "replaces": "Adobe Lightroom",
       "description": "Photo library and raw development",
       "icon": "lightcraft.png",
@@ -107,12 +120,17 @@
         240,
         195,
         104
-      ]
+      ],
+      "former_names": [
+        "LightCraft"
+      ],
+      "publisher": "iCreativate",
+      "site": "https://github.com/iCreativate/icreate-light"
     },
     {
       "id": "pdfcraft",
       "name": "PdfCraft",
-      "display_name": "iCreate PDF (powered by PdfCraft)",
+      "display_name": "iCreate PDF",
       "replaces": "Adobe Acrobat",
       "description": "Reading, organizing and protecting PDFs",
       "icon": "pdfcraft.png",
@@ -123,6 +141,7 @@
         "printcraft"
       ],
       "former_names": [
+        "PdfCraft",
         "PrintCraft"
       ],
       "color": [
@@ -139,12 +158,14 @@
         227,
         117,
         138
-      ]
+      ],
+      "publisher": "iCreativate",
+      "site": "https://github.com/iCreativate/icreate-pdf"
     },
     {
       "id": "effectcraft",
       "name": "EffectCraft",
-      "display_name": "iCreate Motion (powered by EffectCraft)",
+      "display_name": "iCreate Motion",
       "replaces": "Adobe After Effects",
       "description": "Motion graphics and visual effects",
       "icon": "effectcraft.png",
@@ -165,12 +186,15 @@
         234,
         136,
         189
+      ],
+      "former_names": [
+        "EffectCraft"
       ]
     },
     {
       "id": "designcraft",
       "name": "DesignCraft",
-      "display_name": "iCreate Layout (powered by DesignCraft)",
+      "display_name": "iCreate Layout",
       "replaces": "Adobe InDesign",
       "description": "Page layout and publishing",
       "icon": "designcraft.png",
@@ -191,12 +215,15 @@
         182,
         213,
         119
+      ],
+      "former_names": [
+        "DesignCraft"
       ]
     },
     {
       "id": "figcraft",
       "name": "FigCraft",
-      "display_name": "iCreate UI (powered by FigCraft)",
+      "display_name": "iCreate UI",
       "replaces": "Adobe XD",
       "description": "Interface design and prototyping",
       "icon": "figcraft.png",
@@ -217,12 +244,15 @@
         108,
         213,
         189
+      ],
+      "former_names": [
+        "FigCraft"
       ]
     },
     {
       "id": "wordcraft",
       "name": "WordCraft",
-      "display_name": "iCreate Write (powered by WordCraft)",
+      "display_name": "iCreate Write",
       "replaces": "Microsoft Word",
       "description": "Writing and document design",
       "icon": "wordcraft.png",
@@ -243,12 +273,17 @@
         138,
         161,
         240
-      ]
+      ],
+      "former_names": [
+        "WordCraft"
+      ],
+      "publisher": "iCreativate",
+      "site": "https://github.com/iCreativate/icreate-write"
     },
     {
       "id": "soundcraft",
       "name": "SoundCraft",
-      "display_name": "iCreate Audio (powered by SoundCraft)",
+      "display_name": "iCreate Audio",
       "replaces": "Adobe Audition",
       "description": "Recording, editing and mixing audio",
       "icon": "soundcraft.png",
@@ -269,12 +304,17 @@
         117,
         205,
         219
-      ]
+      ],
+      "former_names": [
+        "SoundCraft"
+      ],
+      "publisher": "iCreativate",
+      "site": "https://github.com/iCreativate/icreate-audio"
     },
     {
       "id": "deckcraft",
       "name": "DeckCraft",
-      "display_name": "iCreate Slides (powered by DeckCraft)",
+      "display_name": "iCreate Slides",
       "replaces": "Microsoft PowerPoint",
       "description": "Presentations and slide shows",
       "icon": "deckcraft.png",
@@ -295,12 +335,15 @@
         245,
         167,
         115
+      ],
+      "former_names": [
+        "DeckCraft"
       ]
     },
     {
       "id": "cadcraft",
       "name": "CADCraft",
-      "display_name": "iCreate CAD (powered by CADCraft)",
+      "display_name": "iCreate CAD",
       "replaces": "AutoCAD",
       "description": "Computer-aided design and drafting",
       "icon": "cadcraft.png",
@@ -321,12 +364,15 @@
         127,
         198,
         234
+      ],
+      "former_names": [
+        "CADCraft"
       ]
     },
     {
       "id": "gridcraft",
       "name": "GridCraft",
-      "display_name": "iCreate Sheets (powered by GridCraft)",
+      "display_name": "iCreate Sheets",
       "replaces": "Microsoft Excel",
       "description": "Spreadsheets and data",
       "icon": "gridcraft.png",
@@ -347,12 +393,15 @@
         119,
         190,
         146
+      ],
+      "former_names": [
+        "GridCraft"
       ]
     },
     {
       "id": "texturecraft",
       "name": "TextureCraft",
-      "display_name": "iCreate Texture (powered by TextureCraft)",
+      "display_name": "iCreate Texture",
       "replaces": "Adobe Substance 3D Painter",
       "description": "3D texture painting",
       "icon": "texturecraft.png",
@@ -373,12 +422,15 @@
         219,
         158,
         119
+      ],
+      "former_names": [
+        "TextureCraft"
       ]
     },
     {
       "id": "materialcraft",
       "name": "MaterialCraft",
-      "display_name": "iCreate Material (powered by MaterialCraft)",
+      "display_name": "iCreate Material",
       "replaces": "Adobe Substance 3D Designer",
       "description": "Procedural material design",
       "icon": "materialcraft.png",
@@ -400,12 +452,15 @@
         106,
         189,
         200
+      ],
+      "former_names": [
+        "MaterialCraft"
       ]
     },
     {
       "id": "craft-anything",
       "name": "Craft Anything",
-      "display_name": "iCreate Labs (powered by Craft Anything)",
+      "display_name": "iCreate Labs",
       "replaces": "Adobe Firefly",
       "description": "Find out how any software works, then craft your own",
       "icon": "craft-anything.png",
@@ -426,12 +481,15 @@
         148,
         169,
         255
+      ],
+      "former_names": [
+        "Craft Anything"
       ]
     },
     {
       "id": "solidcraft",
       "name": "SolidCraft",
-      "display_name": "iCreate Solid (powered by SolidCraft)",
+      "display_name": "iCreate Solid",
       "replaces": "SolidWorks",
       "description": "Parametric 3D CAD",
       "icon": "solidcraft.png",
@@ -439,7 +497,7 @@
       "status": "beta",
       "category": "Design",
       "kind": "community",
-      "publisher": "Tangency Labs",
+      "publisher": "iCreativate",
       "msi_publisher": "SolidCraft contributors",
       "bundle": "io.tangencylabs.solidcraft",
       "former_bundles": [
@@ -462,6 +520,9 @@
         137,
         191,
         248
+      ],
+      "former_names": [
+        "SolidCraft"
       ]
     },
     {
@@ -492,6 +553,9 @@
         137,
         182,
         240
+      ],
+      "former_names": [
+        "Email"
       ]
     },
     {
@@ -522,6 +586,9 @@
         240,
         182,
         137
+      ],
+      "former_names": [
+        "Calendar"
       ]
     },
     {
@@ -552,6 +619,9 @@
         240,
         214,
         137
+      ],
+      "former_names": [
+        "Notes"
       ]
     },
     {
@@ -582,6 +652,9 @@
         137,
         210,
         182
+      ],
+      "former_names": [
+        "Drive"
       ]
     },
     {
@@ -612,6 +685,9 @@
         168,
         196,
         240
+      ],
+      "former_names": [
+        "Chat"
       ]
     },
     {
@@ -642,6 +718,9 @@
         196,
         168,
         240
+      ],
+      "former_names": [
+        "Meet"
       ]
     },
     {
@@ -672,6 +751,9 @@
         230,
         160,
         175
+      ],
+      "former_names": [
+        "Sign"
       ]
     },
     {
@@ -702,6 +784,9 @@
         160,
         214,
         230
+      ],
+      "former_names": [
+        "Forms"
       ]
     },
     {
@@ -732,6 +817,9 @@
         150,
         186,
         230
+      ],
+      "former_names": [
+        "Projects"
       ]
     },
     {
@@ -762,6 +850,9 @@
         230,
         186,
         150
+      ],
+      "former_names": [
+        "CRM"
       ]
     },
     {
@@ -792,6 +883,9 @@
         150,
         214,
         175
+      ],
+      "former_names": [
+        "Invoice"
       ]
     },
     {
@@ -822,6 +916,9 @@
         214,
         150,
         186
+      ],
+      "former_names": [
+        "Passwords"
       ]
     },
     {
@@ -852,6 +949,9 @@
         240,
         150,
         160
+      ],
+      "former_names": [
+        "Record"
       ]
     },
     {
@@ -882,6 +982,9 @@
         186,
         168,
         240
+      ],
+      "former_names": [
+        "3D"
       ]
     },
     {
@@ -912,6 +1015,9 @@
         160,
         230,
         200
+      ],
+      "former_names": [
+        "Code"
       ]
     }
   ]

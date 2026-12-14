@@ -312,7 +312,7 @@ pub fn occupied(
     let target = match kind {
         PackageKind::Msi => folder,
         PackageKind::PortableZip => Some(folder.unwrap_or_else(|| paths.apps()).join(app.id)),
-        PackageKind::Dmg => folder.map(|f| f.join(format!("{}.app", app.name))),
+        PackageKind::Dmg => folder.map(|f| f.join(format!("{}.app", app.title()))),
         #[cfg(target_os = "linux")]
         PackageKind::AppImage => folder.or_else(crate::detect::linux::appimage_dir).map(|f| f.join(&asset.name)),
         _ => None,
@@ -1583,7 +1583,7 @@ pub mod macos {
 
     use artcraft_launcher_core::version::Version;
 
-    use super::{CraftApp, InstallSource, Installed, Path, PathBuf, Paths, Release, process, staging_dir, swap_into_place};
+    use super::{CraftApp, InstallSource, Installed, Path, PathBuf, Paths, Release, process, swap_into_place};
 
     const SYSTEM_APPLICATIONS: &str = "/Applications";
 
@@ -1697,14 +1697,15 @@ pub mod macos {
         replace: bool,
         expect: &Expect<'_>,
     ) -> Result<PathBuf, String> {
-        let bundle = format!("{}.app", app.name);
-        let src = mount.join(&bundle);
-        if !std::fs::symlink_metadata(&src).is_ok_and(|m| m.is_dir()) {
-            return Err("the disk image does not contain an app directory".into());
-        }
+        let src = find_mounted_app(app, mount).ok_or("the disk image does not contain an app directory")?;
         crate::detect::macos::read_bundle(app, &src).ok_or("the disk image doesn't contain the app")?;
         let dir = applications_dir(existing, destination)?;
-        let dest = existing.filter(|i| i.source == InstallSource::MacApp).map_or_else(|| dir.join(&bundle), |i| PathBuf::from(&i.location));
+        let titled = format!("{}.app", app.title());
+        let dest = existing
+            .filter(|i| i.source == InstallSource::MacApp)
+            .map_or_else(|| dir.join(&titled), |i| PathBuf::from(&i.location));
+        // Prefer the iCreate-titled path for new installs and when replacing a Craft-named copy.
+        let dest = if dest.file_name() != Path::new(&titled).file_name() { dir.join(&titled) } else { dest };
         if !replace
             && std::fs::symlink_metadata(&dest).is_ok()
             && (std::fs::symlink_metadata(&dest).is_ok_and(|m| m.file_type().is_symlink()) || crate::detect::macos::read_bundle(app, &dest).is_none())
@@ -1712,7 +1713,7 @@ pub mod macos {
             return Err(format!("{} already exists and wasn't installed by iCreate", dest.display()));
         }
         let staging = super::staging_dir(&dir)?;
-        let staged = staging.path().join(&bundle);
+        let staged = staging.path().join(&titled);
         let (Some(src_s), Some(staged_s)) = (src.to_str(), staged.to_str()) else { return Err("unusual characters in a path".into()) };
         // ditto keeps the code signature and symlinks intact. The disk image's volume adds Finder
         // metadata (com.apple.FinderInfo) to the files; leave it and the extended attributes
@@ -1724,8 +1725,112 @@ pub mod macos {
             return Err("the copied app is not an app directory".into());
         }
         let found = crate::detect::macos::read_bundle(app, &staged).ok_or("the copied app is incomplete")?;
-        check_and_swap(app, &staged, &dest, &found, expect, process::run)?;
+        // Verify the upstream/fork signature before rewriting names or icons.
+        if let Some(team) = required_team(expect.team, cfg!(test))? {
+            super::macos_verify::verify_with(app, &staged, team, process::run)?;
+        }
+        if let Some(want) = expect.version
+            && !found.version.as_ref().is_some_and(|v| same_release(v, want))
+        {
+            return Err(format!("the app inside isn't version {want}, so it wasn't installed"));
+        }
+        // iCreate display name + Slate icon; ad-hoc re-sign only when the bundle was changed
+        // (invalidates upstream notarization until a signed iCreativate fork ships).
+        if apply_icreate_branding(app, &staged)? {
+            adhoc_sign(&staged)?;
+        }
+        let old_craft = existing
+            .filter(|i| i.source == InstallSource::MacApp)
+            .map(|i| PathBuf::from(&i.location))
+            .filter(|p| p != &dest);
+        swap_into_place(&staged, &dest)?;
+        if let Some(old) = old_craft.filter(|p| p.exists()) {
+            let _ = move_to_trash(&old);
+        }
         Ok(dest)
+    }
+
+    /// The `.app` on the mounted DMG: iCreate title, Craft name, or a former name.
+    fn find_mounted_app(app: &CraftApp, mount: &Path) -> Option<PathBuf> {
+        app.macos_app_basenames().map(|name| mount.join(format!("{name}.app"))).find(|p| std::fs::symlink_metadata(p).is_ok_and(|m| m.is_dir()))
+    }
+
+    /// Sets Finder/Dock name to `app.title()` and replaces the bundle icon with the Slate PNG.
+    /// Returns whether the bundle was modified (caller must ad-hoc re-sign when true).
+    fn apply_icreate_branding(app: &CraftApp, bundle: &Path) -> Result<bool, String> {
+        let plist_path = bundle.join("Contents/Info.plist");
+        let mut value = plist::Value::from_file(&plist_path).map_err(|e| format!("couldn't read Info.plist ({e})"))?;
+        let dict = value.as_dictionary_mut().ok_or("Info.plist is not a dictionary")?;
+        let title = app.title();
+        let current = dict.get("CFBundleDisplayName").or_else(|| dict.get("CFBundleName")).and_then(plist::Value::as_string).unwrap_or("");
+        let mut changed = current != title;
+        if changed {
+            dict.insert("CFBundleDisplayName".into(), plist::Value::String(title.to_string()));
+            dict.insert("CFBundleName".into(), plist::Value::String(title.to_string()));
+        }
+        let icon_stem = dict
+            .get("CFBundleIconFile")
+            .and_then(plist::Value::as_string)
+            .map(|s| s.trim_end_matches(".icns").to_string())
+            .filter(|s| !s.is_empty())
+            .unwrap_or_else(|| "AppIcon".into());
+        if let Some(png) = artcraft_launcher_core::app_icon_png(app.id)
+            && write_bundle_icns(bundle, &icon_stem, png)?
+        {
+            changed = true;
+        }
+        if changed {
+            value.to_file_xml(&plist_path).map_err(|e| format!("couldn't write Info.plist ({e})"))?;
+        }
+        Ok(changed)
+    }
+
+    /// Writes `png` as `Resources/{stem}.icns` via iconutil. Returns true when the file changed.
+    fn write_bundle_icns(bundle: &Path, stem: &str, png: &[u8]) -> Result<bool, String> {
+        let resources = bundle.join("Contents/Resources");
+        std::fs::create_dir_all(&resources).map_err(|e| format!("couldn't create Resources ({e})"))?;
+        let icns_path = resources.join(format!("{stem}.icns"));
+        let tmp = tempfile::TempDir::new().map_err(|e| e.to_string())?;
+        let png_path = tmp.path().join("icon.png");
+        std::fs::write(&png_path, png).map_err(|e| format!("couldn't stage icon PNG ({e})"))?;
+        let set = tmp.path().join("icon.iconset");
+        std::fs::create_dir_all(&set).map_err(|e| e.to_string())?;
+        let png_s = png_path.to_str().ok_or("unusual icon path")?;
+        for (name, size) in [
+            ("icon_16x16.png", 16),
+            ("icon_16x16@2x.png", 32),
+            ("icon_32x32.png", 32),
+            ("icon_32x32@2x.png", 64),
+            ("icon_128x128.png", 128),
+            ("icon_128x128@2x.png", 256),
+            ("icon_256x256.png", 256),
+            ("icon_256x256@2x.png", 512),
+            ("icon_512x512.png", 512),
+            ("icon_512x512@2x.png", 512),
+        ] {
+            let out = set.join(name);
+            let out_s = out.to_str().ok_or("unusual iconset path")?;
+            process::run("sips", &["-z", &size.to_string(), &size.to_string(), png_s, "--out", out_s], Duration::from_secs(30))
+                .map_err(|e| format!("couldn't resize app icon ({e})"))?;
+        }
+        let staged_icns = tmp.path().join("out.icns");
+        let (Some(set_s), Some(out_s)) = (set.to_str(), staged_icns.to_str()) else {
+            return Err("unusual icon path".into());
+        };
+        process::run("iconutil", &["-c", "icns", "-o", out_s, set_s], Duration::from_secs(60)).map_err(|e| format!("couldn't build .icns ({e})"))?;
+        let new_bytes = std::fs::read(&staged_icns).map_err(|e| e.to_string())?;
+        if icns_path.is_file() && std::fs::read(&icns_path).ok().as_deref() == Some(new_bytes.as_slice()) {
+            return Ok(false);
+        }
+        std::fs::write(&icns_path, new_bytes).map_err(|e| format!("couldn't write {}.icns ({e})", stem))?;
+        Ok(true)
+    }
+
+    fn adhoc_sign(bundle: &Path) -> Result<(), String> {
+        let path = bundle.to_str().ok_or("unusual characters in the app path")?;
+        process::run(CODESIGN, &["--force", "--deep", "-s", "-", path], Duration::from_secs(120))
+            .map_err(|reason| format!("couldn't re-sign the rebranded app ({reason})"))?;
+        Ok(())
     }
 
     /// Unsigned fixtures are allowed only in test builds, never in production installs.
@@ -1737,6 +1842,8 @@ pub mod macos {
     }
 
     /// Every check must succeed before the old copy or its record can be changed.
+    /// Kept for install unit tests that swap a pre-built fixture without the branding overlay.
+    #[allow(dead_code)]
     pub(super) fn check_and_swap(
         app: &CraftApp,
         bundle: &Path,

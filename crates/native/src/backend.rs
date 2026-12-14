@@ -350,9 +350,9 @@ impl NativeBackend {
                         if m.apps.remove(app.id).is_some() {
                             let _ = m.save(&paths.manifest());
                         }
-                        format!("{} was removed", app.name)
+                        format!("{} was removed", app.title())
                     }),
-                    None => Err(format!("{} isn't installed", app.name)),
+                    None => Err(format!("{} isn't installed", app.title())),
                 }
             } else {
                 let r = run_install(
@@ -676,7 +676,7 @@ fn replace_consent<'a>(occupied: Option<&'a std::path::Path>, approved: Option<&
 /// What a finished install tells the user.
 fn installed_text(app: &CraftApp, update: bool, release: &Release) -> String {
     let verb = if update { "updated to" } else { "installed:" };
-    format!("{} {verb} {}", app.name, release.version_label())
+    format!("{} {verb} {}", app.title(), release.version_label())
 }
 
 /// Whether an install whose job failed with `error` went in all the same. Only a failed call

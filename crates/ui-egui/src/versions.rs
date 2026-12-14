@@ -15,7 +15,7 @@ impl LauncherUi {
         let Some(app) = CraftApp::by_id(id) else { return true };
         let t = Tokens::get(ui.ctx());
         ui.set_width(480.0f32.min((ui.ctx().content_rect().width() - 80.0).max(240.0)));
-        ui.heading(format!("{} · {}", app.name, tl!("Choose version")));
+        ui.heading(format!("{} · {}", app.title(), tl!("Choose version")));
         ui.add_space(8.0);
         let label = ui.label(tl!("Version"));
         // A choice keeps the dialog open: the Install button below follows it.

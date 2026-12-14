@@ -92,7 +92,7 @@ pub struct CraftApp {
     pub id: &'static str,
     /// Installer and GitHub project name (`PhotoCraft`). Matching still keys off this.
     pub name: &'static str,
-    /// iCreate title as stored in `apps.json` (`iCreate Photo (powered by PhotoCraft)`).
+    /// iCreate title as stored in `apps.json` (`iCreate Photo`).
     pub display_name: &'static str,
     /// Adobe, Microsoft or other product this app stands in for.
     pub replaces: &'static str,
@@ -173,6 +173,28 @@ impl CraftApp {
         self.site.map_or_else(|| format!("https://getartcraft.com/apps/{}", self.id), str::to_string)
     }
 
+    /// Details-page Website button. iCreate's public site, not the upstream ArtCraft page.
+    pub fn details_website(&self) -> String {
+        let _ = self;
+        "https://geticreativ.co.za".to_string()
+    }
+
+    /// Details-page GitHub button. iCreativate product repos stay on that repo; everything else
+    /// opens the organisation that hosts iCreate.
+    pub fn details_github(&self) -> String {
+        if self.repo.starts_with("iCreativate/") { format!("https://github.com/{}", self.repo) } else { GITHUB_URL.to_string() }
+    }
+
+    /// Details-page Releases button. An iCreativate repo opens its own releases; other apps open
+    /// the iCreate launcher releases.
+    pub fn details_releases(&self) -> String {
+        if self.repo.starts_with("iCreativate/") {
+            format!("https://github.com/{}/releases", self.repo)
+        } else {
+            format!("https://github.com/{}/releases", LAUNCHER_REPO)
+        }
+    }
+
     /// Whether this app may appear with Install / Download at all (false for Planned/Research).
     pub fn is_installable(&self) -> bool {
         !self.maturity.is_catalogue_only()
@@ -196,6 +218,11 @@ impl CraftApp {
     /// Display names this app's installers may have registered, current first.
     pub fn names(&self) -> impl Iterator<Item = &'static str> + '_ {
         std::iter::once(self.name).chain(self.former_names.iter().copied())
+    }
+
+    /// macOS `.app` basenames to look for: iCreate title first, then Craft install name and former names.
+    pub fn macos_app_basenames(&self) -> impl Iterator<Item = &'static str> + '_ {
+        std::iter::once(self.title()).chain(self.names()).filter(|n| !n.is_empty())
     }
 
     pub fn by_id(id: &str) -> Option<&'static CraftApp> {
@@ -518,7 +545,9 @@ mod tests {
                 assert!(a.licence.is_some(), "{} needs a licence label", a.id);
                 assert!(!a.display_name.contains("powered by"), "{} is first-party Work, not a Craft fork credit", a.id);
             } else {
-                assert!(a.display_name.contains(&format!("powered by {}", a.name)), "{} credits {}", a.id, a.name);
+                assert_eq!(a.display_name, a.title(), "{} display_name is the iCreate title", a.id);
+                assert!(!a.display_name.contains("powered by"), "{} keeps Craft credit out of the card title", a.id);
+                assert!(a.names().any(|n| n == a.name), "{} keeps Craft install name", a.id);
                 assert!(!a.replaces.is_empty(), "{} replaces", a.id);
                 assert!(a.is_installable());
             }
@@ -529,6 +558,8 @@ mod tests {
         }
         let photo = CraftApp::by_id("photocraft").unwrap();
         assert_eq!(photo.title(), "iCreate Photo");
+        assert!(photo.macos_app_basenames().any(|n| n == "iCreate Photo"));
+        assert!(photo.macos_app_basenames().any(|n| n == "PhotoCraft"));
         assert_eq!(photo.replaces, "Adobe Photoshop");
         assert_eq!(photo.category, Category::Photo);
         assert_eq!(photo.maturity, Maturity::Beta);
@@ -554,7 +585,7 @@ mod tests {
             "apps": [{
                 "id": "photocraft",
                 "name": "PhotoCraft",
-                "display_name": "iCreate Photo (powered by PhotoCraft)",
+                "display_name": "iCreate Photo",
                 "replaces": "Adobe Photoshop",
                 "description": "Image editing",
                 "icon": "photocraft.png",
@@ -686,5 +717,12 @@ mod tests {
         assert_eq!(APP_BUNDLE_ID, "za.co.icreativate.icreate");
         assert_eq!(WEBSITE_URL, "https://icreativate.co.za");
         assert_eq!(GITHUB_URL, "https://github.com/iCreativate");
+        let photo = CraftApp::by_id("photocraft").unwrap();
+        assert_eq!(photo.details_website(), "https://geticreativ.co.za");
+        assert_eq!(photo.details_github(), "https://github.com/iCreativate/icreate-photo");
+        assert_eq!(photo.details_releases(), "https://github.com/iCreativate/icreate-photo/releases");
+        let vector = CraftApp::by_id("vectorcraft").unwrap();
+        assert_eq!(vector.details_github(), "https://github.com/iCreativate");
+        assert_eq!(vector.details_releases(), "https://github.com/iCreativate/icreate-launcher/releases");
     }
 }

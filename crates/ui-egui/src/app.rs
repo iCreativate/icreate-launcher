@@ -207,7 +207,8 @@ pub struct LauncherUi {
     /// Versions of apps or the launcher already queued for auto-update during this session,
     /// preventing repeated install loops if an update fails or is in progress.
     pub(crate) auto_update_attempted: std::collections::BTreeSet<(String, String)>,
-    /// The URL or deep link to open when Discord is clicked.
+    /// Kept so the shell can still report a community URL. The UI no longer shows a Discord invite.
+    #[allow(dead_code)]
     pub(crate) discord_url: &'static str,
     /// UI actions drawn in this pass, not sent yet.
     pending: Vec<UiAction>,
@@ -422,7 +423,7 @@ impl LauncherUi {
                     let flags = self.settings.launch_flags.get(id).map_or("", String::as_str);
                     // The dialog only saves flags that split, but the settings file can be edited by hand.
                     let Ok(args) = artcraft_launcher_core::args::split(flags) else {
-                        let name = self.entry(id).map_or(id.as_str(), |e| e.app.name).to_string();
+                        let name = self.entry(id).map_or(id.as_str(), |e| e.app.title()).to_string();
                         let text = crate::i18n::fmt(tl!("{name} wasn't opened: a quote in its launch options isn't closed."), &[("name", &name)]);
                         self.queue_toast(text, true);
                         self.flushed.push(action.clone());
@@ -743,7 +744,7 @@ impl LauncherUi {
             }
             let Some(v) = e.latest_label() else { continue };
             if self.settings.notified.get(e.app.id) != Some(&v) {
-                fresh.push((e.app.id, e.app.name, v));
+                fresh.push((e.app.id, e.app.title(), v));
             }
         }
         if fresh.is_empty() {

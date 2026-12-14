@@ -377,7 +377,7 @@ fn install_commands(sent: &RefCell<Vec<Command>>) -> Vec<Command> {
 fn app_and_launcher_offer_version_choices_without_starting_an_install() {
     let (mut h, sent) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(6);
-    h.get_by_label("More actions for PhotoCraft").click();
+    h.get_by_label("More actions for iCreate Photo").click();
     h.run_steps(3);
     h.get_by_label("Choose version").click();
     h.run_steps(3);
@@ -496,7 +496,7 @@ fn version_menu(latest: Release, answer: Vec<Release>) -> VersionsHarness {
         None,
     );
     h.run_steps(6);
-    h.get_by_label("More actions for PhotoCraft").click();
+    h.get_by_label("More actions for iCreate Photo").click();
     h.run_steps(3);
     h.get_by_label("Choose version").click();
     h.run_steps(4);
@@ -1066,7 +1066,7 @@ fn a_job_finished_while_hidden_shows_one_fresh_toast_on_the_next_frame() {
     artcraft_launcher_ui_egui::i18n::set_test_lang(artcraft_launcher_ui_egui::i18n::Lang::EN);
     let sent = Rc::new(RefCell::new(Vec::new()));
     let backend = Fake {
-        events: vec![Event::JobFinished { app: "photocraft".into(), result: Ok("PhotoCraft updated to 0.5.0".into()) }],
+        events: vec![Event::JobFinished { app: "photocraft".into(), result: Ok("iCreate Photo updated to 0.5.0".into()) }],
         sent: sent.clone(),
         manage: true,
         pictures: Rc::default(),
@@ -1105,14 +1105,14 @@ fn a_job_finished_while_hidden_shows_one_fresh_toast_on_the_next_frame() {
     // must be fresh on the first drawing pass and must expire relative to it.
     h.input_mut().time = Some(1000.0);
     h.run_steps(2);
-    assert_eq!(h.query_all_by_label("PhotoCraft updated to 0.5.0").count(), 1, "the hidden result is shown once");
+    assert_eq!(h.query_all_by_label("iCreate Photo updated to 0.5.0").count(), 1, "the hidden result is shown once");
     h.run_steps(2);
-    assert_eq!(h.query_all_by_label("PhotoCraft updated to 0.5.0").count(), 1, "a discarded/next pass must not duplicate it");
+    assert_eq!(h.query_all_by_label("iCreate Photo updated to 0.5.0").count(), 1, "a discarded/next pass must not duplicate it");
     // A stale expiry (old logic time + 4.5 s) would already have dropped it; at 1004.6 the real
     // 1000.0 + 4.5 deadline has passed, so the toast goes.
     h.input_mut().time = Some(1004.6);
     h.run_steps(2);
-    assert!(h.query_by_label("PhotoCraft updated to 0.5.0").is_none(), "the toast expires relative to the drawing pass");
+    assert!(h.query_by_label("iCreate Photo updated to 0.5.0").is_none(), "the toast expires relative to the drawing pass");
 }
 
 #[test]
@@ -1126,7 +1126,7 @@ fn a_narrow_toolbar_names_its_controls_and_passes_strict_accessibility() {
     h.get_by_role_and_label(egui::accesskit::Role::Button, "Check for updates");
     h.get_by_role_and_label(egui::accesskit::Role::Button, "Settings");
     h.get_by_role_and_label(egui::accesskit::Role::ComboBox, "Sort");
-    h.get_by_role_and_label(egui::accesskit::Role::Button, "More actions for PhotoCraft");
+    h.get_by_role_and_label(egui::accesskit::Role::Button, "More actions for iCreate Photo");
     let unnamed = h.unnamed_widgets();
     assert!(unnamed.is_empty(), "narrow toolbar has unnamed input widgets: {unnamed:?}");
     h.check_accessibility();
@@ -1196,8 +1196,8 @@ fn grid_shows_every_status_and_installs_on_click() {
     assert!(updated.iter().all(|l| l.starts_with("Last updated: Oct ") && l.ends_with(", 2026")), "{updated:?}");
     // The window has no title bar of its own here (the web build, and the tests).
     assert!(h.query_by_label("Close").is_none());
-    assert!(h.query_all_by_label_contains("Discord").count() >= 1); // the footer icon (the header has none)
-    assert!(h.query_by_label("Join the ArtCraft community on Discord").is_none(), "no Discord link in the header");
+    assert_eq!(h.query_all_by_label_contains("Discord").count(), 0);
+    assert!(h.query_by_label("Join the ArtCraft community on Discord").is_none());
     assert!(h.query_all_by_label("Coming soon").count() >= 1);
     h.get_by_label_contains("48 MB of 131 MB");
     h.get_by_label("Update all (2)").click();
@@ -1336,7 +1336,7 @@ fn a_retry_update_button_keeps_to_its_slot_and_leaves_room_for_the_menu() {
         let label = if view == ViewMode::Table { "Retry update" } else { "Retry update to 0.12.0" };
         let retry = h.get_by_label(label).rect();
         let install = h.query_all_by_label("Install").next().unwrap().rect();
-        let menu = h.get_by_label("More actions for EffectCraft").rect();
+        let menu = h.get_by_label("More actions for iCreate Motion").rect();
         assert!(retry.width() <= install.width() + 0.5, "{view:?}: retry {retry:?} wider than install {install:?}");
         assert!(retry.right() <= menu.left(), "{view:?}: retry {retry:?} overlaps menu {menu:?}");
     }
@@ -1437,7 +1437,7 @@ fn pinning_an_app_keeps_it_on_top_until_unpinned() {
     // Tall enough that PhotoCraft stays on-screen after A–Z (Work apps expanded the catalogue).
     h.set_size(egui::vec2(1180.0, 4200.0));
     h.run_steps(6);
-    h.get_by_label("More actions for PhotoCraft").click();
+    h.get_by_label("More actions for iCreate Photo").click();
     h.run_steps(3);
     h.get_by_label("Pin to top").click();
     h.run_steps(4);
@@ -1459,7 +1459,7 @@ fn hide_clears_pin() {
     h.run_steps(6);
     h.state_mut().as_mut().unwrap().settings.pin_app("photocraft");
     h.run_steps(2);
-    h.get_by_label("More actions for PhotoCraft").click();
+    h.get_by_label("More actions for iCreate Photo").click();
     h.run_steps(3);
     h.get_by_label("Hide App").click();
     h.run_steps(4);
@@ -1472,12 +1472,12 @@ fn hide_clears_pin() {
 fn pinned_app_menu_offers_unpin() {
     let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(6);
-    h.get_by_label("More actions for PhotoCraft").click();
+    h.get_by_label("More actions for iCreate Photo").click();
     h.run_steps(3);
     h.get_by_label("Pin to top").click();
     h.run_steps(4);
     assert_eq!(h.state().as_ref().unwrap().settings.pinned, vec!["photocraft".to_string()]);
-    h.get_by_label("More actions for PhotoCraft").click();
+    h.get_by_label("More actions for iCreate Photo").click();
     h.run_steps(3);
     assert!(h.query_by_label("Pin to top").is_none(), "pinned apps must not keep offering Pin to top");
     h.get_by_label("Unpin").click();
@@ -1539,7 +1539,7 @@ fn grid_shows_pinned_section_header() {
     h.state_mut().as_mut().unwrap().settings.pin_app("photocraft");
     h.run_steps(4);
     h.get_by_label("Pinned");
-    h.get_all_by_label_contains("Reorder PhotoCraft").next().expect("pinned card exposes a reorder handle");
+    h.get_all_by_label_contains("Reorder iCreate Photo").next().expect("pinned card exposes a reorder handle");
 }
 
 #[test]
@@ -1552,12 +1552,12 @@ fn a_pinned_table_row_keeps_its_buttons_in_line() {
     // LightCraft and WordCraft are both installed and up to date: each row offers Open.
     h.state_mut().as_mut().unwrap().settings.pin_app("lightcraft");
     h.run_steps(4);
-    let grip = h.get_all_by_label_contains("Reorder LightCraft").next().expect("pinned row has a grip").rect();
+    let grip = h.get_all_by_label_contains("Reorder iCreate Light").next().expect("pinned row has a grip").rect();
     let open_in_row = |menu: egui::Rect| {
         let row = menu.y_range();
         h.query_all_by_label("Open").map(|n| n.rect()).find(|r| row.contains(r.center().y)).expect("an Open button in the row")
     };
-    let (pinned_menu, other_menu) = (h.get_by_label("More actions for LightCraft").rect(), h.get_by_label("More actions for WordCraft").rect());
+    let (pinned_menu, other_menu) = (h.get_by_label("More actions for iCreate Light").rect(), h.get_by_label("More actions for iCreate Write").rect());
     let (pinned_open, other_open) = (open_in_row(pinned_menu), open_in_row(other_menu));
     assert!(grip.right() <= pinned_open.left(), "grip {grip:?} leads the row's Open {pinned_open:?}");
     assert!((pinned_open.width() - other_open.width()).abs() < 0.5, "pinned {pinned_open:?} vs unpinned {other_open:?}");
@@ -1573,11 +1573,11 @@ fn pin_drag_ignores_targets_clipped_by_the_scroll_viewport() {
         let pins = vec!["photocraft".to_string(), "lightcraft".to_string(), "wordcraft".to_string()];
         h.state_mut().as_mut().unwrap().settings.pinned = pins.clone();
         h.run_steps(4);
-        let grip = h.get_by_label("Reorder PhotoCraft").rect().center();
-        let target = h.get_by_label("WordCraft details").rect();
+        let grip = h.get_by_label("Reorder iCreate Photo").rect().center();
+        let target = h.get_by_label("iCreate Write details").rect();
         let at = match view {
             ViewMode::Grid => egui::pos2(target.right() - 10.0, target.bottom() - 20.0),
-            ViewMode::Table => egui::pos2(h.get_by_label("Reorder WordCraft").rect().center().x, target.bottom() - 10.0),
+            ViewMode::Table => egui::pos2(h.get_by_label("Reorder iCreate Write").rect().center().x, target.bottom() - 10.0),
         };
         h.hover_at(grip);
         h.run_steps(2);
@@ -1604,8 +1604,8 @@ fn pin_drag_accepts_the_table_grip_column() {
     h.run_steps(6);
     h.state_mut().as_mut().unwrap().settings.pinned = vec!["photocraft".into(), "lightcraft".into(), "wordcraft".into()];
     h.run_steps(4);
-    let from = h.get_by_label("Reorder PhotoCraft").rect().center();
-    let target = h.get_by_label("Reorder WordCraft").rect();
+    let from = h.get_by_label("Reorder iCreate Photo").rect().center();
+    let target = h.get_by_label("Reorder iCreate Write").rect();
     h.hover_at(from);
     h.run_steps(2);
     h.drag_at(from);
@@ -1626,7 +1626,7 @@ fn pin_drag_accepts_the_table_grip_column() {
 fn hiding_an_app_removes_it_until_it_is_unhidden() {
     let (mut h, _) = harness(ViewMode::Table, egui::Theme::Dark, true);
     h.run_steps(6);
-    h.get_by_label("More actions for PhotoCraft").click();
+    h.get_by_label("More actions for iCreate Photo").click();
     h.run_steps(3);
     h.get_by_label("Hide App").click();
     h.run_steps(4);
@@ -1653,7 +1653,7 @@ fn launch_options_are_saved_per_app_and_passed_when_it_opens() {
     let (mut h, sent) = harness(ViewMode::Table, egui::Theme::Dark, true);
     h.run_steps(6);
     let menu = |h: &mut Harness<'static, Option<LauncherUi>>| {
-        h.get_by_label("More actions for WordCraft").click();
+        h.get_by_label("More actions for iCreate Write").click();
         h.run_steps(3);
     };
     menu(&mut h);
@@ -1681,7 +1681,7 @@ fn launch_options_with_an_unclosed_quote_are_not_saved_or_launched() {
     use egui::accesskit::Role;
     let (mut h, sent) = harness(ViewMode::Table, egui::Theme::Dark, true);
     h.run_steps(6);
-    h.get_by_label("More actions for WordCraft").click();
+    h.get_by_label("More actions for iCreate Write").click();
     h.run_steps(3);
     h.get_by_label("Launch options…").click();
     h.run_steps(3);
@@ -1699,7 +1699,7 @@ fn launch_options_with_an_unclosed_quote_are_not_saved_or_launched() {
     // Flags edited by hand in the settings file: the app isn't opened with half of them.
     h.state_mut().as_mut().unwrap().settings.launch_flags.insert("wordcraft".into(), "'oops".into());
     sent.borrow_mut().clear();
-    h.get_by_label("More actions for WordCraft").click();
+    h.get_by_label("More actions for iCreate Write").click();
     h.run_steps(3);
     h.get_all_by_label("Open").last().unwrap().click(); // the menu's
     h.run_steps(3);
@@ -1718,7 +1718,7 @@ fn switching_views() {
     h.get_by_role_and_label(egui::accesskit::Role::Label, "iCreate Photo");
     h.get_by_role_and_label(egui::accesskit::Role::Label, "iCreate Write");
     // The row icon is decorative; the wordmark carries the name exactly once.
-    assert_eq!(h.query_all_by_role_and_label(egui::accesskit::Role::Image, "PhotoCraft").count(), 0, "the table icon must not repeat the wordmark");
+    assert_eq!(h.query_all_by_role_and_label(egui::accesskit::Role::Image, "iCreate Photo").count(), 0, "the table icon must not repeat the wordmark");
     assert_eq!(
         h.query_all_by_role_and_label(egui::accesskit::Role::Label, "iCreate Photo").count(),
         1,
@@ -1832,7 +1832,7 @@ fn community_apps_can_be_hidden_and_restored_in_settings() {
         let (mut h, _) = harness(view, egui::Theme::Dark, true);
         h.run_steps(6);
         assert!(!h.state().as_ref().unwrap().settings.hide_community_apps);
-        assert!(h.query_by_label("SolidCraft details").is_some());
+        assert!(h.query_by_label("iCreate Solid details").is_some());
         h.get_by_label("Settings").click();
         h.run_steps(4);
         h.get_by_label("Hide community apps").click();
@@ -1840,15 +1840,15 @@ fn community_apps_can_be_hidden_and_restored_in_settings() {
         assert!(h.state().as_ref().unwrap().settings.hide_community_apps);
         h.get_by_label("Done").click();
         h.run_steps(4);
-        assert!(h.query_by_label("SolidCraft details").is_none());
-        assert!(h.query_by_label("PhotoCraft details").is_some());
+        assert!(h.query_by_label("iCreate Solid details").is_none());
+        assert!(h.query_by_label("iCreate Photo details").is_some());
         h.get_by_label("Settings").click();
         h.run_steps(4);
         h.get_by_label("Hide community apps").click();
         h.run_steps(2);
         h.get_by_label("Done").click();
         h.run_steps(4);
-        assert!(h.query_by_label("SolidCraft details").is_some());
+        assert!(h.query_by_label("iCreate Solid details").is_some());
     }
 }
 
@@ -1862,8 +1862,7 @@ fn community_visibility_preference_round_trips_and_defaults_off_for_old_settings
 }
 
 #[test]
-/// The Settings dialog announces its heading once and shows the community section's Discord
-/// entry alongside the footer's.
+/// The Settings dialog announces its heading once and shows the community links.
 fn settings_link_to_discord() {
     let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(6);
@@ -1877,8 +1876,8 @@ fn settings_link_to_discord() {
     );
     snapshot(&mut h, "settings-dark");
     h.get_by_label("Questions, ideas and news from iCreativate");
-    // The footer icon and the button in Settings.
-    assert!(h.query_all_by_label_contains("Discord").count() >= 2);
+    assert_eq!(h.query_all_by_label_contains("Discord").count(), 0);
+    assert!(h.query_by_label("Join the Discord").is_none());
     h.get_by_label("Account");
     h.get_by_label("An iCreate account is optional. Every app stays free to install without signing in.");
 }
@@ -1902,13 +1901,13 @@ fn the_uninstall_prompt_keeps_its_own_size_after_a_taller_dialog() {
     h.get_by_label("Done").click();
     h.run_steps(3);
     // PhotoCraft is installed, so its … menu offers Uninstall.
-    h.get_by_role_and_label(egui::accesskit::Role::Button, "More actions for PhotoCraft").click();
+    h.get_by_role_and_label(egui::accesskit::Role::Button, "More actions for iCreate Photo").click();
     h.run_steps(3);
     h.get_by_label("Uninstall…").click();
     h.run_steps(4);
     h.check_accessibility();
-    h.get_by_role_and_label(egui::accesskit::Role::Label, "Uninstall PhotoCraft?");
-    assert_eq!(h.query_all_by_label_contains("Uninstall PhotoCraft?").count(), 1, "the title icon is decorative, not a second copy of the heading");
+    h.get_by_role_and_label(egui::accesskit::Role::Label, "Uninstall iCreate Photo?");
+    assert_eq!(h.query_all_by_label_contains("Uninstall iCreate Photo?").count(), 1, "the title icon is decorative, not a second copy of the heading");
     snapshot(&mut h, "uninstall-prompt-dark");
     // The buttons follow the text closely, not somewhere down the height Settings had (#88).
     let text = h.get_by_label("The app will be moved to the Trash. Your documents and settings stay.").rect();
@@ -1926,8 +1925,8 @@ fn the_uninstall_prompt_keeps_its_own_size_after_a_taller_dialog() {
 fn links_to_the_website_github_and_each_apps_pages() {
     let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(6);
-    // Footer: website, GitHub and Discord.
-    for label in ["Website", "GitHub", "Discord"] {
+    // Footer: website and GitHub.
+    for label in ["Website", "GitHub"] {
         assert!(h.query_all_by_label(label).count() >= 1, "{label}");
     }
     // Cards: every visible app links to its repo (plus the footer's GitHub icon).
@@ -1938,7 +1937,7 @@ fn links_to_the_website_github_and_each_apps_pages() {
     // The table's … menu has the app's website and GitHub repo.
     let (mut h, _) = harness(ViewMode::Table, egui::Theme::Dark, true);
     h.run_steps(6);
-    h.get_by_label("More actions for WordCraft").click();
+    h.get_by_label("More actions for iCreate Write").click();
     h.run_steps(3);
     h.get_by_label("GitHub repository");
     // The footer's Website link and WordCraft's now-live one in the menu.
@@ -1977,7 +1976,7 @@ fn all_opened(h: &mut Harness<'_, Option<LauncherUi>>, label: &str) -> Vec<Strin
 fn links_open_the_right_pages() {
     let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(6);
-    assert_eq!(click_opens(&mut h, "Discord").as_deref(), Some("https://icreativate.co.za"));
+    assert!(h.query_by_label("Discord").is_none());
     // The footer's iCreate links and each card's own pages.
     let github = all_opened(&mut h, "GitHub");
     assert!(github.contains(&"https://github.com/iCreativate".to_string()), "{github:?}");
@@ -1989,7 +1988,7 @@ fn links_open_the_right_pages() {
     assert!(sites.contains(&"https://icreativate.co.za".to_string()), "{sites:?}");
     assert_eq!(sites, vec!["https://icreativate.co.za".to_string()], "{sites:?}");
     // The … menu on PhotoCraft.
-    h.get_by_label("More actions for PhotoCraft").click();
+    h.get_by_label("More actions for iCreate Photo").click();
     h.run_steps(3);
     let url = click_opens(&mut h, "All releases").unwrap_or_default();
     assert!(url.contains("github.com/") && url.ends_with("/releases"), "{url}");
@@ -2031,7 +2030,7 @@ fn hostile_release_asset_urls_never_reach_the_opener() {
 fn discord_link_opens_app_when_discord_is_installed() {
     let (mut h, _) = harness_with_discord(Some(artcraft_launcher_core::catalog::DISCORD_APP_URL));
     h.run_steps(6);
-    assert_eq!(click_opens(&mut h, "Discord").as_deref(), Some("https://icreativate.co.za"));
+    assert!(h.query_by_label("Discord").is_none());
 }
 
 #[test]
@@ -2198,7 +2197,7 @@ fn feed_announcements_and_alerts_show_until_dismissed() {
     let sent = Rc::new(RefCell::new(Vec::new()));
     let mut evs = events();
     evs.push(Event::Notices {
-        announcements: vec![notice("a1", "CADCraft 1.0 is out", Some("https://getartcraft.com/news"))],
+        announcements: vec![notice("a1", "iCreate CAD 1.0 is out", Some("https://getartcraft.com/news"))],
         alerts: vec![notice("x1", "Security update", Some("https://getartcraft.com/security"))],
     });
     let mut backend = Some(Fake { events: evs, sent, manage: true, pictures: Rc::default(), asked: Vec::new(), clock: Rc::new(Cell::new(NOW)) });
@@ -2225,11 +2224,11 @@ fn feed_announcements_and_alerts_show_until_dismissed() {
     assert!(h.query_by_label("Security update").is_none());
     assert!(h.state().as_ref().unwrap().settings.dismissed_notices.contains("x1"));
     // The announcement stays inline until dismissed.
-    h.get_by_label("CADCraft 1.0 is out");
+    h.get_by_label("iCreate CAD 1.0 is out");
     h.get_by_label("Learn more");
     h.get_all_by_label("Dismiss").next().unwrap().click();
     h.run_steps(4);
-    assert!(h.query_by_label("CADCraft 1.0 is out").is_none());
+    assert!(h.query_by_label("iCreate CAD 1.0 is out").is_none());
     assert!(h.state().as_ref().unwrap().settings.dismissed_notices.contains("a1"));
 }
 
@@ -2539,13 +2538,13 @@ fn clicking_a_card_opens_its_details_drawer() {
     let (mut h, _sent) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(8);
     // Every app has a page: a card of each generation opens one.
-    h.get_by_label("VectorCraft details");
-    h.get_by_label("WordCraft details");
-    h.get_by_label("PhotoCraft details").click();
+    h.get_by_label("iCreate Vector details");
+    h.get_by_label("iCreate Write details");
+    h.get_by_label("iCreate Photo details").click();
     h.run_steps(10);
     h.check_accessibility();
     assert_eq!(
-        h.query_all_by_role_and_label(egui::accesskit::Role::Image, "PhotoCraft").count(),
+        h.query_all_by_role_and_label(egui::accesskit::Role::Image, "iCreate Photo").count(),
         0,
         "the hero icon is decorative; the wordmark carries the app name"
     );
@@ -2555,14 +2554,13 @@ fn clicking_a_card_opens_its_details_drawer() {
         "exactly the grid card's wordmark and the details drawer's wordmark carry the app name"
     );
     h.get_by_label("Replaces Adobe Photoshop");
-    h.get_by_label("Powered by PhotoCraft");
     snapshot(&mut h, "details-dark");
     h.get_all_by_label_contains("The image editor you already know how to use").last().unwrap();
     h.get_by_label_contains("Curves and type layers · 1/4");
     // The links the page offers as buttons of their own.
-    h.get_by_label("Website ↗");
-    h.get_by_label("GitHub ↗");
-    h.get_by_label("Releases ↗");
+    assert_eq!(click_opens(&mut h, "Website ↗").as_deref(), Some("https://geticreativ.co.za"));
+    assert_eq!(click_opens(&mut h, "GitHub ↗").as_deref(), Some("https://github.com/iCreativate/icreate-photo"));
+    assert_eq!(click_opens(&mut h, "Releases ↗").as_deref(), Some("https://github.com/iCreativate/icreate-photo/releases"));
     // The picture arrows wrap around, and the thumbnails jump.
     h.get_by_label("Previous picture (←)").click();
     h.run_steps(3);
@@ -2581,7 +2579,7 @@ fn clicking_a_card_opens_its_details_drawer() {
 fn details_drawer_in_the_light_theme() {
     let (mut h, _sent) = harness(ViewMode::Grid, egui::Theme::Light, true);
     h.run_steps(8);
-    h.get_by_label("PhotoCraft details").click();
+    h.get_by_label("iCreate Photo details").click();
     h.run_steps(10);
     snapshot(&mut h, "details-light");
     h.get_all_by_label_contains("The image editor you already know how to use").last().unwrap();
@@ -2596,30 +2594,30 @@ fn opening_a_page_asks_for_its_pictures_once_and_only_while_it_lacks_some() {
     let (mut h, sent) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(8);
     assert_eq!(fetches(&sent, "photocraft"), 0, "nothing is fetched before a page is opened");
-    h.get_by_label("PhotoCraft details").click();
+    h.get_by_label("iCreate Photo details").click();
     h.run_steps(10);
     assert_eq!(fetches(&sent, "photocraft"), 1);
     h.get_by_label("Enlarge picture");
     // Closed and opened again: the pictures are in hand, so nothing is asked.
     h.key_press(egui::Key::Escape);
     h.run_steps(10);
-    h.get_by_label("PhotoCraft details").click();
+    h.get_by_label("iCreate Photo details").click();
     h.run_steps(10);
     assert_eq!(fetches(&sent, "photocraft"), 1);
     h.get_by_label("Enlarge picture");
     // Another page asks for its own, and a page without pictures asks for nothing.
     h.key_press(egui::Key::Escape);
     h.run_steps(10);
-    h.get_by_label("VectorCraft details").scroll_to_me();
+    h.get_by_label("iCreate Vector details").scroll_to_me();
     h.run_steps(3);
-    h.get_by_label("VectorCraft details").click();
+    h.get_by_label("iCreate Vector details").click();
     h.run_steps(10);
     assert_eq!(fetches(&sent, "vectorcraft"), 1);
     h.key_press(egui::Key::Escape);
     h.run_steps(10);
-    h.get_by_label("PdfCraft details").scroll_to_me();
+    h.get_by_label("iCreate PDF details").scroll_to_me();
     h.run_steps(3);
-    h.get_by_label("PdfCraft details").click();
+    h.get_by_label("iCreate PDF details").click();
     h.run_steps(10);
     assert_eq!(fetches(&sent, "pdfcraft"), 0);
 }
@@ -2629,7 +2627,7 @@ fn a_frame_stands_in_for_the_pictures_until_they_arrive() {
     let pictures = Rc::new(Cell::new(Pictures::Silent));
     let (mut h, sent) = harness_pictures(events(), ViewMode::Grid, egui::Theme::Dark, true, 1.0, pictures.clone());
     h.run_steps(8);
-    h.get_by_label("PhotoCraft details").click();
+    h.get_by_label("iCreate Photo details").click();
     h.run_steps(10);
     snapshot(&mut h, "details-loading-dark");
     h.get_by_label("Loading pictures…");
@@ -2652,7 +2650,7 @@ fn offline_the_frame_says_so_and_opening_the_page_again_retries() {
     let pictures = Rc::new(Cell::new(Pictures::Offline));
     let (mut h, sent) = harness_pictures(events(), ViewMode::Grid, egui::Theme::Light, true, 1.0, pictures.clone());
     h.run_steps(8);
-    h.get_by_label("PhotoCraft details").click();
+    h.get_by_label("iCreate Photo details").click();
     h.run_steps(10);
     snapshot(&mut h, "details-offline-light");
     h.get_by_label("Pictures couldn't be loaded. Reopen this page to try again.");
@@ -2663,7 +2661,7 @@ fn offline_the_frame_says_so_and_opening_the_page_again_retries() {
     pictures.set(Pictures::Online);
     h.key_press(egui::Key::Escape);
     h.run_steps(10);
-    h.get_by_label("PhotoCraft details").click();
+    h.get_by_label("iCreate Photo details").click();
     h.run_steps(10);
     assert_eq!(fetches(&sent, "photocraft"), 2);
     h.get_by_label("Enlarge picture");
@@ -2675,7 +2673,7 @@ fn the_enlarged_view_shows_a_frame_for_a_picture_still_missing() {
     let pictures = Rc::new(Cell::new(Pictures::SecondFails));
     let (mut h, _sent) = harness_pictures(events(), ViewMode::Grid, egui::Theme::Dark, true, 1.0, pictures);
     h.run_steps(8);
-    h.get_by_label("PhotoCraft details").click();
+    h.get_by_label("iCreate Photo details").click();
     h.run_steps(10);
     h.get_by_label("Enlarge picture").click();
     h.run_steps(3);
@@ -2695,9 +2693,9 @@ fn a_page_without_pictures_has_no_gallery() {
     let (mut h, _sent) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(8);
     // PdfCraft's screenshots still show its old name (PrintCraft), so its page has none for now.
-    h.get_by_label("PdfCraft details").scroll_to_me();
+    h.get_by_label("iCreate PDF details").scroll_to_me();
     h.run_steps(3);
-    h.get_by_label("PdfCraft details").click();
+    h.get_by_label("iCreate PDF details").click();
     h.run_steps(10);
     snapshot(&mut h, "details-no-pictures-dark");
     h.get_all_by_label_contains("The open-source PDF workbench.").last().unwrap();
@@ -2712,7 +2710,7 @@ fn a_page_without_pictures_has_no_gallery() {
 fn the_lead_picture_can_be_enlarged() {
     let (mut h, _sent) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(8);
-    h.get_by_label("PhotoCraft details").click();
+    h.get_by_label("iCreate Photo details").click();
     h.run_steps(10);
     // The drawer has one "Close (Esc)"; the enlarged view adds its own.
     assert_eq!(h.query_all_by_label("Close (Esc)").count(), 1);
@@ -2746,7 +2744,7 @@ fn every_page_opens_and_pages_through_its_pictures() {
     h.set_size(egui::vec2(1180.0, 3000.0));
     h.run_steps(8);
     for d in &artcraft_launcher_core::details::DETAILS {
-        let name = suite().iter().find(|a| a.id == d.id).map(|a| a.name).unwrap_or(d.id);
+        let name = suite().iter().find(|a| a.id == d.id).map(|a| a.title()).unwrap_or(d.id);
         h.get_by_label(&format!("{name} details")).scroll_to_me();
         h.run_steps(3);
         h.get_by_label(&format!("{name} details")).click();
@@ -2791,7 +2789,7 @@ fn every_page_opens_and_pages_through_its_pictures() {
 fn the_drawer_and_the_enlarged_picture_survive_any_window_size() {
     let (mut h, _sent) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(8);
-    h.get_by_label("PhotoCraft details").click();
+    h.get_by_label("iCreate Photo details").click();
     h.run_steps(10);
     let sizes = [(1180.0, 900.0), (720.0, 500.0), (480.0, 320.0), (320.0, 200.0), (120.0, 90.0), (40.0, 30.0), (4000.0, 2400.0)];
     for zoom in [false, true] {
@@ -2850,12 +2848,12 @@ fn the_rate_limit_notice_never_runs_under_the_footer_links() {
         let checked = h.get_by_label_contains("Checked ").rect();
         // Cut short in a narrow window, but enough of it left to read.
         assert!(notice.width() >= 120.0 && notice.right() <= width, "{width}: notice {notice:?}");
-        // Everything on the footer's right: the website, GitHub and Discord icons and the social icons.
+        // Everything on the footer's right: the website and GitHub icons.
         let mut right = Vec::new();
-        for label in ["Website", "GitHub", "Discord"] {
+        for label in ["Website", "GitHub"] {
             right.extend(h.query_all_by_label(label).map(|n| n.rect()).filter(|r| (r.center().y - notice.center().y).abs() < 12.0));
         }
-        assert_eq!(right.len(), 3, "{width}: {right:?}");
+        assert_eq!(right.len(), 2, "{width}: {right:?}");
         assert!(h.query_by_label_contains("Installing for").is_none(), "{width}: the footer no longer names the platform");
         for r in right {
             assert!(!r.intersects(notice), "{width}: notice {notice:?} overlaps {r:?}");
@@ -3157,17 +3155,17 @@ fn changelog_shortcuts_zoom_only_the_notes_text() {
     h.run_steps(4);
     // The grid's default order is name A-Z, so pick the app explicitly: the first card is not
     // PhotoCraft, and the heading assertion below is about this release's own page.
-    h.get_by_label("More actions for PhotoCraft").click();
+    h.get_by_label("More actions for iCreate Photo").click();
     h.run_steps(2);
     h.get_by_label("Release notes").click();
     h.run_steps(4);
     assert_eq!(
-        h.query_all_by_role_and_label(egui::accesskit::Role::Image, "PhotoCraft 0.5.0").count(),
+        h.query_all_by_role_and_label(egui::accesskit::Role::Image, "iCreate Photo 0.5.0").count(),
         0,
         "the Notes hero icon is decorative and must not repeat the release heading"
     );
     assert_eq!(
-        h.query_all_by_role_and_label(egui::accesskit::Role::Label, "PhotoCraft 0.5.0").count(),
+        h.query_all_by_role_and_label(egui::accesskit::Role::Label, "iCreate Photo 0.5.0").count(),
         1,
         "the release heading appears exactly once"
     );
@@ -3210,7 +3208,7 @@ fn changelog_shortcuts_zoom_only_the_notes_text() {
 fn the_notes_card_follows_the_zoom_within_the_window() {
     let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(4);
-    h.get_by_label("More actions for PhotoCraft").click();
+    h.get_by_label("More actions for iCreate Photo").click();
     h.run_steps(2);
     h.get_by_label("Release notes").click();
     h.run_steps(4);
@@ -3261,7 +3259,7 @@ fn long_notes_get_a_taller_card_when_zoomed() {
     }
     let (mut h, _) = harness_with(ev, ViewMode::Grid, egui::Theme::Dark, true, 1.0);
     h.run_steps(4);
-    h.get_by_label("More actions for PhotoCraft").click();
+    h.get_by_label("More actions for iCreate Photo").click();
     h.run_steps(2);
     h.get_by_label("Release notes").click();
     h.run_steps(4);
@@ -3320,7 +3318,7 @@ fn a_not_installed_card_is_grey_until_the_pointer_is_over_it() {
     h.run_steps(8);
     h.hover_at(egui::pos2(5.0, 5.0));
     h.run_steps(20);
-    let icon = h.get_by_label("CADCraft icon").rect();
+    let icon = h.get_by_label("iCreate CAD icon").rect();
     // The most colourful pixel in the icon: how far apart its red, green and blue are.
     let colour = |h: &mut Harness<'_, Option<LauncherUi>>| {
         let image = h.render().unwrap();
@@ -3391,8 +3389,8 @@ fn opening_an_app_counts_and_frequently_used_puts_the_most_opened_first() {
     assert!(sent.borrow().contains(&Command::Launch { app: "wordcraft".into(), args: vec![] }));
     assert_eq!(h.state().as_ref().unwrap().settings.launches.get("wordcraft"), Some(&1));
     h.run_steps(4);
-    let word = h.get_by_label("WordCraft details").rect();
-    let light = h.get_by_label("LightCraft details").rect();
+    let word = h.get_by_label("iCreate Write details").rect();
+    let light = h.get_by_label("iCreate Light details").rect();
     assert!(word.min.y < light.min.y || (word.min.y == light.min.y && word.min.x < light.min.x), "{word:?} {light:?}");
 }
 
@@ -3403,7 +3401,7 @@ fn an_apps_page_is_a_card_in_the_middle_with_next_and_previous_arrows_and_closes
     h.run_steps(6);
     let headline = |id: &str| AppDetails::by_id(id).unwrap().headline;
     let showing = |h: &Harness<'_, Option<LauncherUi>>, id: &str| h.query_all_by_label_contains(headline(id)).count() >= 2;
-    h.get_by_label("PhotoCraft details").click();
+    h.get_by_label("iCreate Photo details").click();
     h.run_steps(12);
     assert!(showing(&h, "photocraft"));
     // A card with a margin of window all round, not a panel against one edge.
